@@ -30,6 +30,15 @@ A response contains exactly these three fields: no `_id` and no `__v`.
 - A body that is not valid JSON gives 400. An `id` that is not a valid ObjectId gives 404.
 - All errors look like `{ "error": "<message>" }`. An unexpected error gives 500 `{ "error": "Internal server error" }` without details.
 
+## Authentication
+
+`POST`, `PUT` and `DELETE` on `/api/todos` need a logged-in user (Better Auth session cookie).
+Without a session they return:
+
+- `401` `{ "error": "Not logged in" }`
+
+`GET` requests stay public.
+
 ## Examples
 
 ```http

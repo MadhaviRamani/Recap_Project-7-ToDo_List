@@ -1,8 +1,9 @@
 import { Router } from "express";
-
+import { requireAuth } from "../middleware/auth";
 import { TodoModel, toTodo } from "../models/Todo";
 
 export const todosRouter = Router();
+
 
 // The router is mounted on /api/todos in app.ts. The contract is in docs/api-contract.md.
 
@@ -39,7 +40,7 @@ todosRouter.get("/", async (request, response) => {
 // POST /api/todos -> 201 with the new todo. `done` starts as false, the schema trims the title.
 // A missing or empty title fails the schema: errorHandler answers 400.
 // The new todo goes to the end of the list: one place after the highest position.
-todosRouter.post("/", async (request, response) => {
+todosRouter.post("/", requireAuth, async (request, response) => {
   const last = await TodoModel.findOne().sort({ position: -1 });
   const position = (last?.position ?? -1) + 1;
   // `?.`: without a JSON body, Express 5 leaves `request.body` undefined.
@@ -51,7 +52,7 @@ todosRouter.post("/", async (request, response) => {
 // Only the given todos move, among the places they hold now: with a filter, hidden todos stay put.
 // Not a list of unique strings -> 400, an unknown id -> 404.
 // Must come before PUT /:id, or "order" would be taken as an id.
-todosRouter.put("/order", async (request, response) => {
+todosRouter.put("/order", requireAuth, async (request, response) => {
   const ids: unknown = request.body?.ids;
   if (!isIdList(ids)) {
     response.status(400).json({ error: "ids must be a list of todo ids" });
@@ -80,7 +81,7 @@ todosRouter.put("/order", async (request, response) => {
 
 // PUT /api/todos/:id -> 200 with the updated todo, 404 for an unknown id.
 // An invalid id like "abc" throws a CastError: errorHandler answers 404.
-todosRouter.put("/:id", async (request, response) => {
+todosRouter.put("/:id", requireAuth, async (request, response) => {
   const todo = await TodoModel.findById(request.params.id);
   if (!todo) {
     response.status(404).json({ error: "Todo not found" });
@@ -96,7 +97,7 @@ todosRouter.put("/:id", async (request, response) => {
 
 // DELETE /api/todos/:id -> 204 without a body, 404 for an unknown id (also when deleted twice).
 // An invalid id like "abc" throws a CastError: errorHandler answers 404.
-todosRouter.delete("/:id", async (request, response) => {
+todosRouter.delete("/:id", requireAuth, async (request, response) => {
   const todo = await TodoModel.findByIdAndDelete(request.params.id);
   if (!todo) {
     response.status(404).json({ error: "Todo not found" });

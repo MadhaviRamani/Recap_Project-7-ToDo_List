@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import LoginBar from "./components/LoginBar";
 import type { Filter } from "./api";
 import TodoFilter from "./components/TodoFilter";
 import TodoForm from "./components/TodoForm";
@@ -10,6 +10,7 @@ export default function App() {
 
   return (
     <main>
+      <LoginBar />
       <h1 className="logo">
         {/* Screen readers read "Todos"; the drawn logo is decorative. */}
         <span className="visually-hidden">Todos</span>
